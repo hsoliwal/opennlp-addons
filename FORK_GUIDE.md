@@ -2,7 +2,7 @@
 
 # Fork documentation and contribution map
 
-This guide describes the public `hsoliwal/opennlp-addons` fork at [`51960cb6bef8`](https://github.com/hsoliwal/opennlp-addons/tree/51960cb6bef8b1e1392b98a08341c7f2ab8d9e35), inspected on 2026-10-14. Its upstream is [apache/opennlp-addons](https://github.com/apache/opennlp-addons). The existing [README](README.md) and DocBook manual remain authoritative.
+This guide originally described the public `hsoliwal/opennlp-addons` fork at [`51960cb6bef8`](https://github.com/hsoliwal/opennlp-addons/tree/51960cb6bef8b1e1392b98a08341c7f2ab8d9e35), inspected on 2026-10-14. Its upstream is [apache/opennlp-addons](https://github.com/apache/opennlp-addons). The existing [README](README.md) and DocBook manual remain authoritative.
 
 ## Current implementation boundary
 
@@ -41,7 +41,21 @@ The inspected [parent POM](pom.xml) and [building chapter](opennlp-addons-docs/s
 
 The manual outputs are `opennlp-addons-docs/target/docbkx/html/opennlp-addons.html` and `opennlp-addons-docs/target/docbkx/pdf/opennlp-addons.pdf`. Inspect both outputs after changing DocBook.
 
-`package`, `verify`, and `install` have different purposes. Building this manual is not evidence that an NLP add-on works; the only child module explicitly skips Surefire. Parent verification configuration includes style, forbidden-API, license and dependency-license checks, but there are no Java implementation packages to exercise in this snapshot. This documentation change did not execute any commands or generate the manual.
+`package`, `verify`, and `install` have different purposes. Building this manual is not evidence that an NLP add-on works; the only child module explicitly skips Surefire. Parent verification configuration includes style, forbidden-API, license and dependency-license checks, but there are no Java implementation packages to exercise in this snapshot.
+
+### Check the selected core version
+
+The [2026-10-14 snapshot](https://github.com/hsoliwal/opennlp-addons/blob/51960cb6bef8b1e1392b98a08341c7f2ab8d9e35/pom.xml) selected OpenNLP core `3.0.0-M6`. On 2027-01-01 the [joined parent POM](https://github.com/hsoliwal/opennlp-addons/blob/a477434e250fc512118a02835778cabd13cdd1a6/pom.xml) resolved `opennlp.version` to `3.0.1`. The add-ons project itself remains at `3.0.0-SNAPSHOT`.
+
+Run these commands at the repository root to check your checkout and regenerate the manual.
+
+```sh
+mvn -N -q org.apache.maven.plugins:maven-help-plugin:3.5.2:evaluate -Dexpression=opennlp.version -DforceStdout
+mvn org.apache.maven.plugins:maven-help-plugin:3.5.2:active-profiles
+mvn -B -ntp clean verify -Pjacoco
+```
+
+With the default settings, the documentation module activates both `doc-manual-html` and `doc-manual-pdf`. The optional `chromellm-advice` profile stays off. The 2027-01-01 build with JDK 21 and Maven 3.9.9 generated both formats. Check the effective property again before choosing a core API.
 
 ## Proposed M3 integration, not implemented
 
@@ -49,7 +63,7 @@ A future M3 adapter could be considered here only when it uses a public OpenNLP 
 
 Before proposing one:
 
-1. Identify the exact public OpenNLP interface and supported core version. The parent currently selects `opennlp.version=3.0.0-M6`; this is a build input, not a claim about the latest public release
+1. Identify the exact public OpenNLP interface and supported core version. Check `opennlp.version` with the command above and record the resolved value.
 2. Specify input/output types, model/resource licenses, loading failures and ownership of mutable state
 3. Add an isolated module only after its scope is agreed, with focused tests and usage examples
 4. Follow [add-on guidelines](opennlp-addons-docs/src/docbkx/addon-guidelines.xml) and the existing [contribution guide](.github/CONTRIBUTING.md)
